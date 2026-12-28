@@ -31,7 +31,6 @@ def main():
     
     print("Prompt tokens:", response.usage.prompt_tokens)
     print("Response tokens:", response.usage.completion_tokens)
-    
     print("Response:")
     print(response.choices[0].message.content)
 
