@@ -8,7 +8,7 @@ def main():
 
     load_dotenv()
     api_key = os.environ.get("OPENROUTER_API_KEY")
-    if api_key == None:
+    if not api_key:
         raise RuntimeError("OPENROUTER_API_KEY not found. Add it to the .env file.")
 
     client = OpenAI(
@@ -26,6 +26,13 @@ def main():
         ],
     )
     
+    if not response.usage:
+        raise RuntimeError("API request failed. Could not get token usage.")
+    
+    print("Prompt tokens:", response.usage.prompt_tokens)
+    print("Response tokens:", response.usage.completion_tokens)
+    
+    print("Response:")
     print(response.choices[0].message.content)
 
 
