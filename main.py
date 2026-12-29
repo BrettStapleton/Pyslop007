@@ -1,5 +1,6 @@
-import os
 import argparse
+import os
+
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -17,7 +18,7 @@ def main():
     parser.add_argument("user_prompt", type=str, help="User prompt")
     parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
-    
+
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=api_key,
@@ -26,13 +27,13 @@ def main():
     messages = [
         {"role": "user", "content": args.user_prompt},
     ]
-    
+
     if args.verbose:
         print("User prompt:", args.user_prompt)
-    
+
     generate_content(client, messages, args.verbose)
-    
-    
+
+
 def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
     response = client.chat.completions.create(
         model="openrouter/free",
