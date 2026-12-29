@@ -11,3 +11,6 @@ wheels/
 
 # Environments
 .env
+
+# VS Code settings
+.vscode

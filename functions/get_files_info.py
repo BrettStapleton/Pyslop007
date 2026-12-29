@@ -6,7 +6,6 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         working_dir_abs = os.path.abspath(working_directory)
         target_dir = os.path.normpath(os.path.join(working_dir_abs, directory))
         
-        # Will be True or False
         valid_target_dir = (
             os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs
         )
@@ -16,7 +15,15 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         
         if not os.path.isdir(target_dir):
             return f'Error: "{directory}" is not a directory'
-        return f'Success: "{directory}" is within the working directory'
-    
+
+        files_info: list[str] = []
+        for target in os.listdir(target_dir):
+            file_path = os.path.join(target_dir, target)
+            is_dir = os.path.isdir(file_path)
+            file_size = os.path.getsize(file_path)
+            files_info.append(f"- {target}: file_size={os.path.getsize(file_size)} bytes, is_dir={os.path.isdir(is_dir)}")
+        return "\n".join(files_info)
+            
+            
     except Exception as e:
         return f"Error: {e}"
