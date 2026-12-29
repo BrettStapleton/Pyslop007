@@ -15,6 +15,7 @@ def main():
     # Get user input `args.user_prompt` through CLI
     parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
     
     client = OpenAI(
@@ -26,10 +27,13 @@ def main():
         {"role": "user", "content": args.user_prompt},
     ]
     
-    generate_content(client, messages)
+    if args.verbose:
+        print("User prompt:", args.user_prompt)
+    
+    generate_content(client, messages, args.verbose)
     
     
-def generate_content(client: OpenAI, messages: list) -> None:
+def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
@@ -37,8 +41,9 @@ def generate_content(client: OpenAI, messages: list) -> None:
     if not response.usage:
         raise RuntimeError("API request failed. Could not get token usage.")
 
-    print("Prompt tokens:", response.usage.prompt_tokens)
-    print("Response tokens:", response.usage.completion_tokens)
+    if verbose:
+        print("Prompt tokens:", response.usage.prompt_tokens)
+        print("Response tokens:", response.usage.completion_tokens)
     print("Response:")
     print(response.choices[0].message.content)
 
