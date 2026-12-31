@@ -2,6 +2,28 @@ import os
 import subprocess
 
 
+schema_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Runs a Python file with optional arguments in a specified directory relative to the working directory, and captures the result of running the file",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Path to file to execute",
+                },
+                "args": {
+                    "type": "list[str] | None = None", 
+                    "description": "Optional arguments as an array whose items are strings",
+                },
+            },
+            "required": ["file_path"],
+        },
+    },
+}
+
 def run_python_file(
     working_directory: str, file_path: str, args: list[str] | None = None
 ) -> str:
