@@ -38,7 +38,7 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
             file_path = os.path.join(target_dir, target)
             is_dir = os.path.isdir(file_path)
             file_size = os.path.getsize(file_path)
-            files_info.append(f"- {target}: file_size={os.path.getsize(file_size)} bytes, is_dir={os.path.isdir(is_dir)}")
+            files_info.append(f"- {target}: file_size={file_size} bytes, is_dir={is_dir}")
         return "\n".join(files_info)
             
             

@@ -6,7 +6,7 @@ schema_get_file_content = {
     "type": "function",
     "function": {
         "name": "get_file_content",
-        "description": "Reads file contents in a specified directory relative to the working directory, up to a maximum character limit",
+        "description": "Retrieves the content (at most {MAX_CHARS} characters) of a specified file within the working directory",
         "parameters": {
             "type": "object",
             "properties": {

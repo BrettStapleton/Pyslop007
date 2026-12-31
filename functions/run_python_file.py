@@ -15,8 +15,9 @@ schema_run_python_file = {
                     "description": "Path to file to execute",
                 },
                 "args": {
-                    "type": "list[str] | None = None", 
-                    "description": "Optional arguments as an array whose items are strings",
+                    "type": "array", 
+                    "items": {"type": "string"},
+                    "description": "Optional list of arguments to pass to the Python script",
                 },
             },
             "required": ["file_path"],
