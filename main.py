@@ -1,12 +1,13 @@
 import argparse
 import os
 import json
+import sys
 
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
-from call_function import available_functions
-from call_function import call_function
+from call_function import available_functions, call_function
+from config import MAX_ITERS
 
 
 def main():
@@ -36,10 +37,21 @@ def main():
     if args.verbose:
         print("User prompt:", args.user_prompt)
 
-    generate_content(client, messages, args.verbose)
+    for _ in range(MAX_ITERS):
+        try:
+            final_response = generate_content(client, messages, args.verbose)
+            if final_response:
+                print("Final response:")
+                print(final_response)
+                return
+        except Exception as e:
+            print(f"Error in generate_content: {e}")
+
+    print(f"Maximum iterations ({MAX_ITERS}) reached")
+    sys.exit(1)
 
 
-def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
+def generate_content(client: OpenAI, messages: list, verbose: bool) -> str | None:
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
@@ -51,14 +63,24 @@ def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
     if verbose:
         print("Prompt tokens:", response.usage.prompt_tokens)
         print("Response tokens:", response.usage.completion_tokens)
-    print("Response:")
+        
     message = response.choices[0].message
+    messages.append(message)
+    
+    if not message.tool_calls:
+        return message.content
+    
     for tool_call in message.tool_calls:
+        if tool_call.type != "function":
+            continue
         result_message = call_function(tool_call, verbose)
-        if not result_message["content"]:
-            raise Exception("Empty tool content!")
+        if not result_message.get("content"):
+            raise Exception(f"Empty function response for {tool_call.function.name}")
         if verbose:
             print(f"-> {result_message['content']}")
+        messages.append(result_message)
+        
+    return None
 
 
 if __name__ == "__main__":
